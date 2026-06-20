@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "founder": "Lamis Mukta",
+    "company": "Acme Analytics",
+    "problem": "Every Monday I spend ~3 hours pulling competitor pricing and feature changes into a digest for the team.",
+    "created": "2026-06-14",
+    "skill_version": "0.1",
+    "gcp_project": "acme-analytics-prod",
+    "gcp_location": "us-central1",
+    "staging_bucket": "gs://acme-analytics-agent-staging"
+  },
+  "agent": {
+    "name": "competitor-digest",
+    "model": "gemini-2.5-flash",
+    "model_rationale": "Gemini 2.5 Flash — default for fast tool-calling and high context window; weekly run costs cents.",
+    "version": null,
+    "system_summary": "Researches the 5 named competitors' public sites, pricing pages, and changelogs; writes a weekly digest.",
+    "never_dos": [
+      "Never contact anyone or post anywhere — research and drafting only",
+      "Never present guesses as facts; mark anything unverified"
+    ]
+  },
+  "outcome": {
+    "description": "Produce this week's competitor digest as digest.md",
+    "rubric_criteria": [
+      "digest.md exists and covers all 5 competitors listed in the kickoff",
+      "Every pricing or feature change has a source link",
+      "Each competitor section ends with a one-line 'so what for us'",
+      "Anything unchanged since last week is listed in one 'no movement' line, not padded out",
+      "No claim appears without a source or an explicit 'unverified' tag"
+    ],
+    "max_iterations": 3
+  },
+  "tools": {
+    "enabled": ["google_search", "web_fetch", "custom_python_tools"],
+    "disabled": [],
+    "permission_overrides": [],
+    "custom_tools": []
+  },
+  "connections": {
+    "gcp_secrets": [],
+    "vertex_search_datastores": [],
+    "github": null,
+    "notes": "v0 uses Google Search and public web fetching. Roadmap: Notion document loading via Secret Manager token."
+  },
+  "skills": [],
+  "memory": {
+    "stores": [
+      {
+        "name": "competitor-history",
+        "type": "firestore_memory_bank",
+        "purpose": "What each competitor looked like last week, so the agent reports changes rather than re-describing everything."
+      }
+    ]
+  },
+  "environment": {
+    "name": "competitor-digest-env",
+    "runtime": "python-3.10",
+    "packages": [
+      "google-cloud-aiplatform[agent_engines,adk]",
+      "requests",
+      "beautifulsoup4"
+    ]
+  },
+  "schedule": {
+    "mode": "scheduled",
+    "cron": "0 7 * * 1",
+    "timezone": "America/Los_Angeles",
+    "human": "Every Monday at 7:00 AM Pacific",
+    "trigger": "Cloud Scheduler -> Pub/Sub topic"
+  },
+  "evals": {
+    "cases": [
+      {"name": "week-of-may-25", "input": "evals/week-of-may-25/", "expected": "The digest Lamis wrote by hand that week", "last_verdict": null},
+      {"name": "week-of-jun-01", "input": "evals/week-of-jun-01/", "expected": "Hand-written digest", "last_verdict": null},
+      {"name": "week-of-jun-08", "input": "evals/week-of-jun-08/", "expected": "Hand-written digest", "last_verdict": null}
+    ],
+    "notes": "Case 1 is the v0 input; the other two are held back as a regression check before promoting any new agent version."
+  },
+  "defaults_applied": {
+    "iteration_bound": "Outcome stops after 3 grade-and-improve cycles",
+    "write_actions": "None in v0 — the agent drafts, humans send"
+  },
+  "interface": {
+    "who": "Lamis + 2 teammates",
+    "how": "Digest lands as a file; Lamis pastes it into Slack for now. Console for run history."
+  },
+  "next_directions": [
+    {
+      "what": "Let the agent post the digest to Slack itself",
+      "why_deferred": "Write-action to an external system — kept human-in-the-loop for v0",
+      "how": "Store Slack Webhook URL in GCP Secret Manager, grant service account access, and add custom Slack posting tool"
+    },
+    {
+      "what": "Pull the internal strategy doc into context",
+      "why_deferred": "Needs a Notion credential that wasn't on hand during the session",
+      "how": "Store Notion Integration Token in Secret Manager, read Notion page block list via custom Notion tool"
+    },
+    {
+      "what": "Re-run the 3 eval cases before promoting any new agent version",
+      "why_deferred": "Process habit, not a build task",
+      "how": "Run python evals/run-evals.py against the new engine deployment; only update the scheduler trigger when all checks pass"
+    }
+  ],
+  "ids": {
+    "reasoning_engine_id": null,
+    "scheduler_job_id": null
+  }
+}
