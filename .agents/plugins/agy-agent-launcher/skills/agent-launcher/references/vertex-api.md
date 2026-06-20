@@ -80,7 +80,7 @@ vertexai.init(
 
 # Instantiate locally
 agent_instance = CompetitorDigestAgent(
-    model_name="gemini-2.5-flash",
+    model_name="gemma-4-31b-it",
     never_dos=["Never contact competitors directly", "Never post mock data"]
 )
 

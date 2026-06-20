@@ -9,7 +9,7 @@ This document outlines how to map the founder interview questions to **Vertex AI
 | Interview Area | Decided by | Lands in the Build Kit as | Card on Overview Dashboard | GCP API / Resource |
 | :--- | :--- | :--- | :--- | :--- |
 | **Agent Core** | Q1 job, Q6 behavior rules, Q8 model | `agent.py` (Class initialization) | Agent | `vertexai.preview.reasoning_engines.ReasoningEngine.create` |
-| **Model Selection** | Q8 model/budget preferences | `deploy.py` (model parameter) | Model | Gemini model resource (`gemini-2.5-flash` or `gemini-2.5-pro`) |
+| **Model Selection** | Q8 model/budget preferences | `deploy.py` (model parameter) | Model | Gemma model resource (`gemma-4-31b-it`) |
 | **Custom Tools** | Q3 inputs, Q4 outputs, custom logic | Custom python functions inside `agent.py` | Tools | Registered as python function objects in `ReasoningEngine.create` |
 | **Data Sources** | Q3 inputs (logins/enterprise docs) | GCS bucket URIs or Datastores | Connectors & Storage | Vertex AI Search data stores, Cloud Storage API |
 | **API Credentials** | Q3 external app tokens | `SecretManager` settings | Secrets & Vault | Google Cloud Secret Manager (secrets and IAM bindings) |
@@ -62,3 +62,13 @@ Keep the opening simple: welcome the user, present 2-3 examples from `references
 - **Prompt**: "Is this a single unified task, or a set of complex sub-tasks requiring specialist agents?"
 - **Focus**: Architecture mapping.
 - **Mapping**: Single reasoning engine class vs coordinating agent routing to multiple reasoning engines.
+
+### Q8b: Model Selection & Budget
+- **Prompt**: "The default model is `gemma-4-31b-it`. Would you like to change it?"
+- **If Yes, present these choices (using ask_question)**:
+  - `gemma-4-31b-it` — (Default) Model Garden GPU VMs or ~$0.15/1M tokens
+  - `gemini-2.5-flash` — Input: $0.30/1M tokens | Output: $2.50/1M tokens
+  - `gemini-2.5-pro` — Input: $1.25/1M tokens | Output: $10.00/1M tokens
+- **Focus**: User budget and capability preferences.
+- **Mapping**: Updates model field in `build-sheet.json` and its projections (`deploy.py`, `agent-overview.html`).
+

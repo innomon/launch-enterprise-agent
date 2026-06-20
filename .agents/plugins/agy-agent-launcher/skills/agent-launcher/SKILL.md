@@ -22,7 +22,7 @@ Vertex AI Agent Engine hosts your pickled python agent object in a managed runti
 - **Let them explain before you suggest.** Ask one open follow-up ("what would it do? what does a great v0 look like?") and let them sketch in their own words before suggesting options.
 - **Show the machinery.** Use Python SDK code and `gcloud` commands, explain what you are doing, and let the user review and run them.
 - **Iterative interview.** Run the interview in `references/interview.md` iteratively. Use `ask_question` tool for multiple-choice options.
-- **Build what they need, scoped into versions.** Use Gemini 2.5 models as default. Any primitive (custom tools, GCS buckets, Secret Manager secrets, memory stores) belongs in v0 if the core job needs it and it can be wired now. Everything else goes to `NEXT-DIRECTIONS.md` as v1/v2.
+- **Build what they need, scoped into versions.** Use Gemma 4 models (e.g. `gemma-4-31b-it`) as default. Any primitive (custom tools, GCS buckets, Secret Manager secrets, memory stores) belongs in v0 if the core job needs it and it can be wired now. Everything else goes to `NEXT-DIRECTIONS.md` as v1/v2.
 - **GCP credentials.** Verify authentication via `gcloud auth list` or active GCP project ID before proposing GCP resources creation. Sourced from the shell environment.
 
 ## Working folder
@@ -37,11 +37,12 @@ Create `./my-agent/` at the start. Everything lands there:
 Open light with a greeting and archetypes. Ask the user Q1 about their goal. Continue interview in `references/interview.md` using the `ask_question` tool for selectable options.
 
 Consistency checks before locking the build sheet:
+- **Model selection check** — under Q8b, ask if they wish to change the default model (`gemma-4-31b-it`). If yes, present available models and token costs via `ask_question` tool for selection.
 - **Cadence vs lookback** — verify run frequency and data lookback window agree.
 - **External credentials** — state that tokens (e.g. Slack, GitHub) will go into GCP Secret Manager.
 
 Once the design converges, read it back as a **brief**:
-- A primitives table (Gemini Model, Staging Bucket, Secret Manager secrets, tools, schedule).
+- A primitives table (Model, Staging Bucket, Secret Manager secrets, tools, schedule).
 - A separate **v1/v2** section for deferred items.
 - An eval table.
 

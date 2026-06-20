@@ -8,7 +8,7 @@ This file documents the core components, runtime primitives, and execution limit
 
 ### 🤖 Reasoning Engine (Agent Instance)
 - **What it is**: The managed cloud resource that hosts your pickled python agent object.
-- **Backend Model**: Uses Gemini models (e.g. `gemini-2.5-flash`, `gemini-2.5-pro`) for orchestrating function calling and reasoning steps.
+- **Backend Model**: Uses Gemma 4 models (e.g. `gemma-4-31b-it`) for orchestrating function calling and reasoning steps.
 - **Serialization**: Deployed via standard `pickle` serialization. The entire local python agent class instance is packaged, uploaded, and instantiated in the cloud runtime.
 
 ### 📦 Staging Storage (GCS Bucket)

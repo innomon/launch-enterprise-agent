@@ -11,8 +11,8 @@
   },
   "agent": {
     "name": "competitor-digest",
-    "model": "gemini-2.5-flash",
-    "model_rationale": "Gemini 2.5 Flash — default for fast tool-calling and high context window; weekly run costs cents.",
+    "model": "gemma-4-31b-it",
+    "model_rationale": "Gemma 4 31B IT — default for fast tool-calling and high context window; weekly run costs cents.",
     "version": null,
     "system_summary": "Researches the 5 named competitors' public sites, pricing pages, and changelogs; writes a weekly digest.",
     "never_dos": [
